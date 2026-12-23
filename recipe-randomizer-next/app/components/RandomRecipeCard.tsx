@@ -10,8 +10,11 @@ interface RandomRecipeCardProps {
 export default function RandomRecipeCard({ recipe, onAnother }: RandomRecipeCardProps) {
   const reduceMotion = useReducedMotion();
   const image = usableImage(recipe.image);
+  // Some recipes come back with an empty or malformed address.
   const link =
-    recipe.sourceUrl ?? recipe.spoonacularSourceUrl ?? recipeUrl(recipe.id, recipe.title);
+    [recipe.sourceUrl, recipe.spoonacularSourceUrl].find((url) =>
+      /^https?:\/\//i.test(url ?? ""),
+    ) ?? recipeUrl(recipe.id, recipe.title);
   const facts = [
     recipe.readyInMinutes && `Ready in ${recipe.readyInMinutes} min`,
     recipe.servings && `Serves ${recipe.servings}`,
@@ -37,7 +40,7 @@ export default function RandomRecipeCard({ recipe, onAnother }: RandomRecipeCard
         )}
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
         <p className="text-lg text-soft">Tonight, make</p>
         <h2 className="-mt-2 text-4xl font-semibold leading-tight tracking-tight">
           {recipe.title}

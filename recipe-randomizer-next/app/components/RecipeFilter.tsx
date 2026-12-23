@@ -1,8 +1,16 @@
 "use client";
 
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type KeyboardEvent,
+  type SetStateAction,
+} from "react";
 
 interface RecipeFilterProps {
+  chips: string[];
+  setChips: Dispatch<SetStateAction<string[]>>;
   onSearch: (ingredients: string[]) => void;
   onSurprise: () => void;
   onClear: () => void;
@@ -11,20 +19,19 @@ interface RecipeFilterProps {
 
 const EXAMPLES = ["chicken", "rice", "garlic", "tomato", "egg", "spinach"];
 
-function parse(text: string): string[] {
-  return text
-    .split(",")
-    .map((part) => part.trim().toLowerCase())
-    .filter(Boolean);
+export function parseIngredients(text: string): string[] {
+  const parts = text.split(",").map((part) => part.trim().toLowerCase());
+  return [...new Set(parts.filter(Boolean))];
 }
 
 export default function RecipeFilter({
+  chips,
+  setChips,
   onSearch,
   onSurprise,
   onClear,
   busy,
 }: RecipeFilterProps) {
-  const [chips, setChips] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
 
   const addChips = (items: string[]) => {
@@ -39,7 +46,7 @@ export default function RecipeFilter({
     // A comma, typed or pasted, turns everything before it into chips.
     if (value.includes(",")) {
       const parts = value.split(",");
-      addChips(parse(parts.slice(0, -1).join(",")));
+      addChips(parseIngredients(parts.slice(0, -1).join(",")));
       setDraft(parts[parts.length - 1]);
     } else {
       setDraft(value);
@@ -49,14 +56,14 @@ export default function RecipeFilter({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" && draft.trim()) {
       event.preventDefault();
-      addChips(parse(draft));
+      addChips(parseIngredients(draft));
       setDraft("");
     } else if (event.key === "Backspace" && !draft && chips.length > 0) {
       setChips((current) => current.slice(0, -1));
     }
   };
 
-  const allIngredients = [...new Set([...chips, ...parse(draft)])];
+  const allIngredients = [...new Set([...chips, ...parseIngredients(draft)])];
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import RecipeFilter from "./components/RecipeFilter";
+import { useCallback, useEffect, useRef, useState } from "react";
+import RecipeFilter, { parseIngredients } from "./components/RecipeFilter";
 import RecipeDisplay from "./components/RecipeDisplay";
 import RandomRecipeCard from "./components/RandomRecipeCard";
 import type { ApiError, IngredientMatch, RandomRecipe } from "./lib/types";
@@ -12,12 +12,14 @@ import { normalizeIngredients } from "./lib/search-cache.mjs";
 type ViewState =
   | { kind: "idle" }
   | { kind: "loading"; label: string }
-  | { kind: "error"; message: string }
+  | { kind: "error"; message: string; ingredients?: string[] }
   | { kind: "matches"; ingredients: string[]; recipes: IngredientMatch[] }
   | { kind: "random"; recipe: RandomRecipe };
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetch(url).catch(() => {
+    throw new Error("You seem to be offline. Check your connection and try again.");
+  });
   const body = (await response.json().catch(() => ({}))) as T & ApiError;
   if (!response.ok) {
     throw new Error(body.error ?? "Something went wrong. Please try again.");
@@ -25,28 +27,81 @@ async function getJson<T>(url: string): Promise<T> {
   return body;
 }
 
+const searchUrl = (ingredients: string[]) =>
+  ingredients.length > 0
+    ? `?${new URLSearchParams({ ingredients: ingredients.join(",") })}`
+    : window.location.pathname;
+
 export default function Page() {
   const [view, setView] = useState<ViewState>({ kind: "idle" });
+  const [chips, setChips] = useState<string[]>([]);
+  // Only the latest request may change the page, so a slow answer cannot
+  // replace a newer one or come back after "Start over".
+  const latest = useRef(0);
 
-  const findRecipes = async (ingredients: string[]) => {
+  const findRecipes = useCallback(async (ingredients: string[]) => {
+    const request = ++latest.current;
     setView({ kind: "loading", label: "Finding recipes that use what you have" });
     try {
       const recipes = await getJson<IngredientMatch[]>(
         `/api/recipes/filter?${new URLSearchParams({ ingredients: normalizeIngredients(ingredients).join(",") })}`,
       );
+      if (request !== latest.current) return;
       setView({ kind: "matches", ingredients, recipes });
     } catch (error) {
-      setView({ kind: "error", message: (error as Error).message });
+      if (request !== latest.current) return;
+      setView({
+        kind: "error",
+        message: (error as Error).message,
+        ingredients,
+      });
     }
+  }, []);
+
+  // The search lives in the address, so Back, refresh and sharing keep it.
+  useEffect(() => {
+    const restore = () => {
+      const ingredients = parseIngredients(
+        new URLSearchParams(window.location.search).get("ingredients") ?? "",
+      );
+      setChips(ingredients);
+      if (ingredients.length > 0) {
+        void findRecipes(ingredients);
+      } else {
+        latest.current += 1;
+        setView({ kind: "idle" });
+      }
+    };
+    if (window.location.search) restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [findRecipes]);
+
+  const search = (ingredients: string[]) => {
+    const url = searchUrl(ingredients);
+    if (url !== window.location.search) window.history.pushState(null, "", url);
+    void findRecipes(ingredients);
+  };
+
+  const startOver = () => {
+    latest.current += 1;
+    if (window.location.search) window.history.pushState(null, "", searchUrl([]));
+    setView({ kind: "idle" });
   };
 
   const surpriseMe = async () => {
+    const request = ++latest.current;
     setView({ kind: "loading", label: "Picking a recipe for you" });
     try {
       const recipe = await getJson<RandomRecipe>("/api/recipes/random");
+      if (request !== latest.current) return;
       setView({ kind: "random", recipe });
     } catch (error) {
-      setView({ kind: "error", message: (error as Error).message });
+      if (request !== latest.current) return;
+      setView({
+        kind: "error",
+        message: (error as Error).message,
+      });
     }
   };
 
@@ -57,9 +112,11 @@ export default function Page() {
           <h1 className="text-base font-semibold">Recipe Randomizer</h1>
           <div className="mt-10 sm:mt-14">
             <RecipeFilter
-              onSearch={findRecipes}
+              chips={chips}
+              setChips={setChips}
+              onSearch={search}
               onSurprise={surpriseMe}
-              onClear={() => setView({ kind: "idle" })}
+              onClear={startOver}
               busy={view.kind === "loading"}
             />
           </div>
@@ -75,12 +132,21 @@ export default function Page() {
         )}
         {view.kind === "loading" && <LoadingGrid label={view.label} />}
         {view.kind === "error" && (
-          <p
+          <div
             role="alert"
             className="max-w-xl rounded-2xl bg-red-50 p-5 text-red-900 dark:bg-red-950 dark:text-red-200"
           >
-            {view.message}
-          </p>
+            <p>{view.message}</p>
+            <button
+              type="button"
+              onClick={() =>
+                view.ingredients ? findRecipes(view.ingredients) : surpriseMe()
+              }
+              className="mt-2 min-h-11 font-semibold underline underline-offset-4"
+            >
+              Try again
+            </button>
+          </div>
         )}
         {view.kind === "matches" && (
           <RecipeDisplay recipes={view.recipes} ingredients={view.ingredients} />
