@@ -22,37 +22,37 @@ export default function RandomRecipeCard({ recipe, onAnother }: RandomRecipeCard
       initial={reduceMotion ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="mx-auto grid max-w-4xl overflow-hidden rounded-2xl border border-zinc-200 bg-white md:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900"
+      className="grid items-center gap-8 md:grid-cols-[3fr_2fr]"
     >
-      <div className="relative aspect-4/3 bg-zinc-100 md:aspect-auto dark:bg-zinc-800">
+      <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-line">
         {image && (
           <Image
             src={image}
             alt=""
             fill
-            sizes="(min-width: 768px) 448px, 100vw"
+            sizes="(min-width: 768px) 660px, 100vw"
             className="object-cover"
             priority
           />
         )}
       </div>
 
-      <div className="flex flex-col gap-4 p-6 sm:p-8">
-        <p className="text-zinc-600 dark:text-zinc-400">Tonight you could make</p>
-        <h2 className="-mt-2 text-3xl font-bold leading-tight tracking-tight">
+      <div className="flex flex-col gap-4">
+        <p className="text-lg text-soft">Tonight, make</p>
+        <h2 className="-mt-2 text-4xl font-semibold leading-tight tracking-tight">
           {recipe.title}
         </h2>
 
         {facts.length > 0 && (
-          <p className="text-zinc-700 dark:text-zinc-300">{facts.join(", ")}</p>
+          <p className="text-soft">{facts.join(", ")}</p>
         )}
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-3">
           <a
             href={link}
             target="_blank"
             rel="noreferrer"
-            className="rounded-xl bg-emerald-700 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+            className="inline-flex min-h-12 items-center rounded-full bg-leaf px-7 font-semibold text-on-leaf transition hover:opacity-90 active:scale-[0.98]"
           >
             View recipe
             <span className="sr-only"> (opens in a new tab)</span>
@@ -60,7 +60,7 @@ export default function RandomRecipeCard({ recipe, onAnother }: RandomRecipeCard
           <button
             type="button"
             onClick={onAnother}
-            className="rounded-xl border border-zinc-300 px-5 py-2.5 font-semibold text-zinc-800 transition hover:bg-zinc-50 active:scale-[0.98] dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+            className="min-h-12 rounded-full px-5 font-semibold underline decoration-2 underline-offset-4 transition hover:bg-line"
           >
             Pick another
           </button>

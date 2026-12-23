@@ -51,21 +51,11 @@ export default function Page() {
   };
 
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mx-auto max-w-5xl px-5 pb-10 pt-12 sm:pt-16">
-          <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-            Cook with what you have
-          </p>
-          <h1 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">
-            Recipe Randomizer
-          </h1>
-          <p className="mt-3 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Add what&apos;s in your kitchen and see which recipes use the most
-            of it.
-          </p>
-
-          <div className="mt-8">
+    <div className="flex min-h-dvh flex-col">
+      <header className="bg-pantry">
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-6 sm:pb-14">
+          <h1 className="text-base font-semibold">Recipe Randomizer</h1>
+          <div className="mt-10 sm:mt-14">
             <RecipeFilter
               onSearch={findRecipes}
               onSurprise={surpriseMe}
@@ -76,18 +66,18 @@ export default function Page() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-5 py-10" aria-live="polite">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10" aria-live="polite">
         {view.kind === "idle" && (
-          <p className="text-center text-zinc-500 dark:text-zinc-400">
-            Add a few ingredients above, or press Surprise me if you can&apos;t
-            decide.
+          <p className="max-w-md text-lg text-soft">
+            You&apos;ll see the dishes that use the most of what you have, and
+            what you&apos;d still need to buy.
           </p>
         )}
         {view.kind === "loading" && <LoadingGrid label={view.label} />}
         {view.kind === "error" && (
           <p
             role="alert"
-            className="mx-auto max-w-xl rounded-2xl border border-red-200 bg-red-50 p-5 text-center text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+            className="max-w-xl rounded-2xl bg-red-50 p-5 text-red-900 dark:bg-red-950 dark:text-red-200"
           >
             {view.message}
           </p>
@@ -100,10 +90,10 @@ export default function Page() {
         )}
       </main>
 
-      <footer className="border-t border-zinc-200 py-6 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+      <footer className="mx-auto w-full max-w-6xl px-5 py-8 text-sm text-soft">
         Recipe data from Spoonacular. Built by{" "}
         <a
-          className="font-medium text-zinc-700 underline dark:text-zinc-200"
+          className="font-medium text-ink underline"
           href="https://joseph-villanueva-portfolio.vercel.app"
         >
           Joseph Villanueva
@@ -116,18 +106,13 @@ export default function Page() {
 function LoadingGrid({ label }: { label: string }) {
   return (
     <div>
-      <p className="mb-4 text-zinc-600 dark:text-zinc-400">{label}</p>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div
-            key={i}
-            className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800"
-          >
-            <div className="aspect-4/3 animate-pulse bg-zinc-100 dark:bg-zinc-800" />
-            <div className="space-y-2 p-4">
-              <div className="h-4 w-3/4 animate-pulse rounded-sm bg-zinc-100 dark:bg-zinc-800" />
-              <div className="h-3 w-1/2 animate-pulse rounded-sm bg-zinc-100 dark:bg-zinc-800" />
-            </div>
+      <p className="mb-6 text-lg text-soft">{label}</p>
+      <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i}>
+            <div className="aspect-4/3 animate-pulse rounded-2xl bg-line" />
+            <div className="mt-4 h-5 w-3/4 animate-pulse rounded-sm bg-line" />
+            <div className="mt-2 h-4 w-1/2 animate-pulse rounded-sm bg-line" />
           </div>
         ))}
       </div>
