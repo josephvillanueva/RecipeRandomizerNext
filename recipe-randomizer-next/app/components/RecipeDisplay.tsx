@@ -23,7 +23,7 @@ function RecipeCard({ recipe, index }: { recipe: IngredientMatch; index: number 
         delay: Math.min(index, 8) * 0.04,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="group relative flex flex-col"
+      className="group relative flex min-w-0 flex-col wrap-anywhere"
     >
       <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-line">
         {image && (
@@ -53,10 +53,9 @@ function RecipeCard({ recipe, index }: { recipe: IngredientMatch; index: number 
       </h4>
       {recipe.intro && <p className="mt-1 text-soft">{recipe.intro}</p>}
       <p className="mt-2">
-        Uses {have.join(", ")}.
+        {have.length > 0 && `Uses ${have.join(", ")}. `}
         {missing.length > 0 && (
           <>
-            {" "}
             <span className="font-semibold">Buy {missing.join(", ")}.</span>
           </>
         )}
@@ -68,7 +67,7 @@ function RecipeCard({ recipe, index }: { recipe: IngredientMatch; index: number 
 export default function RecipeDisplay({ recipes, ingredients }: RecipeDisplayProps) {
   if (recipes.length === 0) {
     return (
-      <div className="max-w-md">
+      <div className="max-w-md wrap-anywhere">
         <h2 className="text-2xl font-semibold tracking-tight">No recipes found</h2>
         <p className="mt-2 text-soft">
           Nothing uses {ingredients.join(", ")}. Try fewer ingredients, or more
