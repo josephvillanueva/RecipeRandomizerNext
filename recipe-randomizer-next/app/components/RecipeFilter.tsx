@@ -73,69 +73,63 @@ export default function RecipeFilter({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-950"
-    >
-      <label
-        htmlFor="ingredient-input"
-        className="text-sm font-semibold text-zinc-700 dark:text-zinc-300"
-      >
-        Ingredients you have
-      </label>
-
-      <div className="mt-2 flex min-h-12 flex-wrap items-center gap-2 rounded-xl border border-zinc-300 px-3 py-2 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/20 dark:border-zinc-700 dark:focus-within:border-emerald-400">
+    <form onSubmit={handleSubmit}>
+      {/* The search reads as a sentence: "I have chicken, rice and ..." */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-3 text-4xl font-semibold tracking-tight sm:text-6xl">
+        <label htmlFor="ingredient-input">I have</label>
         {chips.map((chip) => (
-          <span
+          <button
             key={chip}
-            className="inline-flex items-center gap-1 rounded-full bg-emerald-50 py-1 pl-3 pr-1 text-sm font-medium text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-100 dark:ring-emerald-800"
+            type="button"
+            onClick={() => removeChip(chip)}
+            aria-label={`Remove ${chip}`}
+            className="group inline-flex max-w-full items-center gap-2 rounded-full bg-card px-4 pb-1.5 pt-0.5 sm:px-6 sm:pb-2.5 sm:pt-1"
           >
-            {chip}
-            <button
-              type="button"
-              onClick={() => removeChip(chip)}
-              aria-label={`Remove ${chip}`}
-              className="grid h-5 w-5 place-items-center rounded-full hover:bg-emerald-100 dark:hover:bg-emerald-900"
+            <span className="truncate">{chip}</span>
+            <span
+              aria-hidden="true"
+              className="text-2xl font-normal text-soft group-hover:text-ink sm:text-3xl"
             >
               ×
-            </button>
-          </span>
+            </span>
+          </button>
         ))}
         <input
           id="ingredient-input"
           value={draft}
           onChange={(e) => handleChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={chips.length ? "Add another" : "Type an ingredient, then press Enter"}
+          placeholder={chips.length ? "and..." : "eggs, rice..."}
+          autoComplete="off"
           aria-describedby="ingredient-hint"
-          className="min-w-40 flex-1 border-0 bg-transparent py-1 text-base outline-hidden placeholder:text-zinc-500 focus-visible:outline-hidden dark:placeholder:text-zinc-500"
+          className="min-w-40 flex-1 rounded-none border-0 border-b-2 border-ink/40 bg-transparent pb-1 outline-hidden placeholder:text-ink/55 focus:border-ink focus-visible:outline-hidden sm:min-w-64"
         />
       </div>
-      <p id="ingredient-hint" className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-        Press Enter or type a comma after each one. Backspace removes the last.
+      <p id="ingredient-hint" className="sr-only">
+        Press Enter or type a comma after each ingredient. Backspace removes the
+        last one.
       </p>
 
-      {chips.length === 0 && !draft && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-zinc-600 dark:text-zinc-400">Try:</span>
-          {EXAMPLES.map((example) => (
+      <ul className="mt-6 flex flex-wrap gap-2" aria-label="Common ingredients">
+        {EXAMPLES.filter((example) => !chips.includes(example)).map((example) => (
+          <li key={example}>
             <button
-              key={example}
               type="button"
               onClick={() => addChips([example])}
-              className="rounded-full border border-zinc-300 px-3 py-1 text-zinc-700 transition hover:border-emerald-600 hover:text-emerald-800 active:scale-[0.98] dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
+              className="min-h-10 rounded-full border border-ink/35 px-4 text-sm font-medium transition hover:border-ink hover:bg-pantry-deep"
             >
-              + {example}
+              <span aria-hidden="true">+ </span>
+              {example}
             </button>
-          ))}
-        </div>
-      )}
+          </li>
+        ))}
+      </ul>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-10 flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={allIngredients.length === 0 || busy}
-          className="rounded-xl bg-emerald-700 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+          className="min-h-12 rounded-full bg-leaf px-7 font-semibold text-on-leaf transition hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-pantry-deep disabled:text-ink/70 disabled:hover:opacity-100"
         >
           Find recipes
         </button>
@@ -143,7 +137,7 @@ export default function RecipeFilter({
           type="button"
           onClick={onSurprise}
           disabled={busy}
-          className="rounded-xl border border-zinc-300 px-5 py-2.5 font-semibold text-zinc-800 transition hover:bg-zinc-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-900"
+          className="min-h-12 rounded-full px-5 font-semibold underline decoration-2 underline-offset-4 transition hover:bg-pantry-deep disabled:cursor-not-allowed disabled:opacity-60"
         >
           Surprise me
         </button>
@@ -151,9 +145,9 @@ export default function RecipeFilter({
           <button
             type="button"
             onClick={handleClear}
-            className="ml-auto rounded-xl px-4 py-2.5 font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+            className="min-h-12 rounded-full px-5 font-medium transition hover:bg-pantry-deep"
           >
-            Clear
+            Start over
           </button>
         )}
       </div>

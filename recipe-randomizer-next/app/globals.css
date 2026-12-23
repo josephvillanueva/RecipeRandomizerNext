@@ -4,6 +4,43 @@
    must resolve where the font-sans class is used. */
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-pantry: var(--pantry);
+  --color-pantry-deep: var(--pantry-deep);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-leaf: var(--leaf);
+  --color-on-leaf: var(--on-leaf);
+}
+
+/* Butter yellow for the pantry sentence, leaf green for what you can act on.
+   The food photos supply every other colour. */
+:root {
+  --page: #ffffff;
+  --pantry: #ffdc6b;
+  --pantry-deep: #f3c63d;
+  --card: #ffffff;
+  --ink: #20190a;
+  --soft: #5e5540;
+  --line: #e6e0d0;
+  --leaf: #1f5a3a;
+  --on-leaf: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #16140f;
+    --pantry: #2d2714;
+    --pantry-deep: #4a3f1c;
+    --card: #211e17;
+    --ink: #f7f1e0;
+    --soft: #b9b09a;
+    --line: #3a3529;
+    --leaf: #ffdc6b;
+    --on-leaf: #20190a;
+  }
 }
 
 /*
@@ -28,11 +65,11 @@
    "media" strategy). */
 @layer base {
   body {
-    @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+    @apply bg-page text-ink antialiased;
   }
 
   :focus-visible {
-    @apply outline-solid outline-2 outline-offset-2 outline-emerald-600 dark:outline-emerald-400;
+    @apply outline-solid outline-2 outline-offset-2 outline-ink;
   }
 }
 
