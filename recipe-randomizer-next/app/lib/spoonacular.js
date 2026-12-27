@@ -1,5 +1,12 @@
+import { createDailyBudget } from "./rate-limit.mjs";
+
 const BASE_URL = "https://api.spoonacular.com";
 const TIMEOUT_MS = 10_000;
+const QUOTA_MESSAGE =
+  "The recipe service has hit its daily limit. Please try again tomorrow.";
+
+// Best effort: counted per serverless instance, not across all of them.
+const budget = createDailyBudget({ limit: 100 });
 
 /**
  * Calls Spoonacular from the server so the API key never reaches the browser.
@@ -10,6 +17,10 @@ export async function spoonacular(path, params) {
   if (!apiKey) {
     console.error("API_KEY is not set");
     return { status: 500, body: { error: "Server misconfiguration" } };
+  }
+
+  if (!budget.take()) {
+    return { status: 429, body: { error: QUOTA_MESSAGE } };
   }
 
   const url = new URL(path, BASE_URL);
@@ -24,13 +35,7 @@ export async function spoonacular(path, params) {
 
     if (response.status === 402 || response.status === 429) {
       // 402 is how Spoonacular reports an exhausted daily quota.
-      return {
-        status: 429,
-        body: {
-          error:
-            "The recipe service has hit its daily limit. Please try again tomorrow.",
-        },
-      };
+      return { status: 429, body: { error: QUOTA_MESSAGE } };
     }
     if (!response.ok) {
       console.error(`Spoonacular ${path} responded ${response.status}`);

@@ -30,7 +30,8 @@ Type in the ingredients you already have and get back recipes you can make with 
 The browser never talks to Spoonacular directly. Requests go through Next.js API routes (`/api/recipes/filter` and `/api/recipes/random`), which:
 
 - **keep the API key server-side**, so it never ships to the client bundle
-- **validate input**: GET only, a non-empty ingredients string, and a 500-character cap
+- **validate input**: GET only, a non-empty ingredients string, at most 20 ingredients and 200 characters
+- **protect the daily quota**: per-visitor limits (20 random picks and 30 searches a minute, and 6 a minute or 30 a day for searches that are not cached), "Surprise me" drawing from a batch of 10 recipes refreshed every 10 minutes (so repeats happen), normalized search keys, CDN caching of search results, and a cap of 100 upstream calls a day. These counts live in memory, so each serverless instance has its own and a restart clears them: they slow abuse down but are not a hard guarantee
 - **use a 10-second upstream timeout** and map failures to clear status codes: `429` when Spoonacular's quota is used up (Spoonacular reports this as `402` or `429`), `502` for other upstream errors, and `500` if the key is missing
 - **trim the random-recipe payload** to the fields the page shows, instead of forwarding long HTML summaries and nutrition data
 

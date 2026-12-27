@@ -22,7 +22,12 @@ async function getJson<T>(url: string): Promise<T> {
   });
   const body = (await response.json().catch(() => ({}))) as T & ApiError;
   if (!response.ok) {
-    throw new Error(body.error ?? "Something went wrong. Please try again.");
+    throw new Error(
+      body.error ??
+        (response.status === 429
+          ? "You're going a bit fast. Please wait a little and try again."
+          : "Something went wrong. Please try again."),
+    );
   }
   return body;
 }

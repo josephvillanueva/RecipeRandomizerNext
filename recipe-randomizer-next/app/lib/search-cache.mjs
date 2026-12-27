@@ -5,12 +5,21 @@
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Lowercases, trims, de-duplicates, and sorts ingredients, so "Rice, chicken"
+ * Lowercases, trims, strips punctuation, de-duplicates, and sorts ingredients, so "Rice, chicken"
  * and "chicken,rice" produce the same list and therefore the same cache key.
  */
 export function normalizeIngredients(input) {
   const parts = Array.isArray(input) ? input : String(input ?? "").split(",");
-  const cleaned = parts.map((part) => part.trim().toLowerCase()).filter(Boolean);
+  const cleaned = parts
+    .map((part) =>
+      part
+        .normalize("NFKC")
+        .toLowerCase()
+        // Punctuation and extra spaces do not change what is being searched for.
+        .replace(/[^\p{L}\p{M}\p{N}'-]+/gu, " ")
+        .trim(),
+    )
+    .filter(Boolean);
   return [...new Set(cleaned)].sort();
 }
 
